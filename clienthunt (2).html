@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClientHunt — SLP Tech</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --lime: #B5FF30;
+  --lime-dim: #8FCC20;
+  --navy: #0C1A2B;
+  --navy2: #0F2137;
+  --navy3: #162840;
+
+  /* Dark mode (default) */
+  --bg: #0C1A2B;
+  --bg2: #0F2137;
+  --bg3: #162840;
+  --bg4: #1C3050;
+  --surface: #1A2F45;
+  --surface2: #203550;
+  --border: rgba(181,255,48,0.12);
+  --border2: rgba(255,255,255,0.07);
+  --text: #F0F4F8;
+  --text2: #8FA8C0;
+  --text3: #5A7A96;
+  --accent: #B5FF30;
+  --accent-dim: rgba(181,255,48,0.12);
+  --accent-glow: rgba(181,255,48,0.2);
+  --danger: #FF4D6A;
+  --danger-dim: rgba(255,77,106,0.12);
+  --success: #00D48A;
+  --success-dim: rgba(0,212,138,0.12);
+  --warning: #FFB830;
+  --warning-dim: rgba(255,184,48,0.12);
+  --info: #38BEFF;
+  --info-dim: rgba(56,190,255,0.12);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+}
+
+[data-theme="light"] {
+  --bg: #F0F4F8;
+  --bg2: #E4EBF2;
+  --bg3: #D8E3EE;
+  --bg4: #C8D8E8;
+  --surface: #FFFFFF;
+  --surface2: #F7FAFC;
+  --border: rgba(12,26,43,0.1);
+  --border2: rgba(12,26,43,0.06);
+  --text: #0C1A2B;
+  --text2: #3A5670;
+  --text3: #7A96B0;
+  --accent: #0C1A2B;
+  --accent-dim: rgba(12,26,43,0.08);
+  --accent-glow: rgba(12,26,43,0.15);
+  --danger: #E0002A;
+  --danger-dim: rgba(224,0,42,0.08);
+  --success: #007A50;
+  --success-dim: rgba(0,122,80,0.08);
+  --warning: #B07000;
+  --warning-dim: rgba(176,112,0,0.08);
+  --info: #0070B0;
+  --info-dim: rgba(0,112,176,0.08);
+  --shadow: 0 2px 16px rgba(12,26,43,0.1);
+  --shadow-lg: 0 6px 32px rgba(12,26,43,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+  overflow-x: hidden;
+}
+
+/* ── LAYOUT ── */
+.app { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background: var(--bg2);
+  border-right: 1px solid var(--border2);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 100;
+  transition: transform 0.3s;
+}
+
+.sidebar-logo {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 34px; height: 34px;
+  background: var(--lime);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 800;
+  color: var(--navy);
+  font-family: 'Space Grotesk', sans-serif;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 15pt;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+
+.logo-text span { color: var(--lime); }
+[data-theme="light"] .logo-text span { color: var(--navy); }
+
+.sidebar-nav {
+  padding: 12px 10px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nav-label {
+  font-size: 7.5pt;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  padding: 12px 10px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--text2);
+  font-size: 9.5pt;
+  font-weight: 500;
+  margin-bottom: 2px;
+  position: relative;
+}
+
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+
+.nav-item.active {
+  background: var(--accent-dim);
+  color: var(--lime);
+}
+[data-theme="light"] .nav-item.active { color: var(--navy); }
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 18px;
+  background: var(--lime);
+  border-radius: 0 2px 2px 0;
+}
+[data-theme="light"] .nav-item.active::before { background: var(--navy); }
+
+.nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--lime);
+  color: var(--navy);
+  font-size: 7pt;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+
+.sidebar-footer {
+  padding: 14px;
+  border-top: 1px solid var(--border2);
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg3);
+  cursor: pointer;
+}
+
+.user-avatar {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--lime), #7ACC00);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11pt; font-weight: 700;
+  color: var(--navy);
+  flex-shrink: 0;
+}
+
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 8.5pt; font-weight: 600; color: var(--text); }
+.user-plan {
+  font-size: 7pt;
+  color: var(--lime);
+  font-weight: 500;
+}
+[data-theme="light"] .user-plan { color: var(--navy); }
+
+/* ── MAIN ── */
+.main {
+  margin-left: 240px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  height: 58px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13pt;
+  font-weight: 700;
+  color: var(--text);
+  flex: 1;
+}
+
+.topbar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  width: 220px;
+}
+
+.topbar-search input {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 9pt;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+}
+
+.topbar-search input::placeholder { color: var(--text3); }
+.search-icon { color: var(--text3); font-size: 12px; }
+
+.topbar-btn {
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text2);
+  transition: all 0.15s;
+  position: relative;
+}
+.topbar-btn:hover { background: var(--bg4); color: var(--text); }
+
+.notif-dot {
+  width: 7px; height: 7px;
+  background: var(--lime);
+  border-radius: 50%;
+  position: absolute;
+  top: 6px; right: 6px;
+  border: 1.5px solid var(--bg2);
+}
+
+.hamburger {
+  display: none;
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--text2);
+}
+
+/* ── CONTENT ── */
+.content {
+  padding: 24px;
+  flex: 1;
+}
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── STATS GRID ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--lime);
+  opacity: 0.6;
+}
+
+.stat-card.danger::after { background: var(--danger); }
+.stat-card.success::after { background: var(--success); }
+.stat-card.info::after { background: var(--info); }
+
+.stat-label {
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 26pt;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.stat-change {
+  font-size: 8pt;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stat-change.up { color: var(--success); }
+.stat-change.down { color: var(--danger); }
+
+.stat-icon {
+  position: absolute;
+  right: 16px; top: 16px;
+  font-size: 22px;
+  opacity: 0.2;
+}
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12pt;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.section-sub {
+  font-size: 8.5pt;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 9pt;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  font-family: 'Inter', sans-serif;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--lime);
+  color: var(--navy);
+}
+.btn-primary:hover { background: #C8FF50; transform: translateY(-1px); }
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.btn-outline:hover { background: var(--bg3); color: var(--text); border-color: var(--text3); }
+
+.btn-danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+  border: 1px solid rgba(255,77,106,0.2);
+}
+.btn-danger:hover { background: var(--danger); color: white; }
+
+.btn-sm { padding: 5px 11px; font-size: 8pt; }
+.btn-icon { padding: 7px; }
+
+/* ── TABLE ── */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border2);
+  flex-wrap: wrap;
+}
+
+.table-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 6px 11px;
+  flex: 1;
+  min-width: 180px;
+}
+.table-search input {
+  background: none; border: none; outline: none;
+  color: var(--text); font-size: 9pt;
+  font-family: 'Inter', sans-serif; width: 100%;
+}
+.table-search input::placeholder { color: var(--text3); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+thead th {
+  background: var(--bg3);
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: var(--text3);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border2);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border2);
+  color: var(--text);
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--bg3); }
+
+.checkbox-cell { width: 36px; }
+input[type="checkbox"] {
+  width: 15px; height: 15px;
+  accent-color: var(--lime);
+  cursor: pointer;
+}
+
+/* ── TAGS / BADGES ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 7.5pt;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-green { background: var(--success-dim); color: var(--success); }
+.badge-red { background: var(--danger-dim); color: var(--danger); }
+.badge-yellow { background: var(--warning-dim); color: var(--warning); }
+.badge-blue { background: var(--info-dim); color: var(--info); }
+.badge-gray { background: var(--bg3); color: var(--text3); }
+.badge-lime { background: var(--accent-dim); color: var(--lime); }
+[data-theme="light"] .badge-lime { color: var(--navy); }
+
+/* ── SCRAPER SECTION ── */
+.scraper-box {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.scraper-box::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lime), var(--info));
+}
+
+.scraper-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 16px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+
+.form-label {
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--text2);
+  letter-spacing: 0.3px;
+}
+
+.form-input {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 9.5pt;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+.form-input:focus { border-color: var(--lime); }
+[data-theme="light"] .form-input:focus { border-color: var(--navy); }
+.form-input::placeholder { color: var(--text3); }
+
+select.form-input { cursor: pointer; }
+
+/* ── PROGRESS ── */
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--bg3);
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--lime), #7ACC00);
+  border-radius: 99px;
+  transition: width 0.5s;
+}
+
+/* ── EMAIL COMPOSER ── */
+.composer {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.composer-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.composer-body { padding: 18px; }
+.composer-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border2);
+}
+.composer-field-label {
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: var(--text3);
+  width: 60px;
+  flex-shrink: 0;
+}
+.composer-field input {
+  flex: 1; background: none; border: none; outline: none;
+  color: var(--text); font-size: 9.5pt;
+  font-family: 'Inter', sans-serif;
+}
+.composer-textarea {
+  width: 100%; min-height: 160px;
+  background: none; border: none; outline: none;
+  color: var(--text); font-size: 9.5pt;
+  font-family: 'Inter', sans-serif;
+  resize: vertical; margin-top: 12px;
+  line-height: 1.7;
+}
+.composer-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.composer-tools { display: flex; gap: 6px; }
+.tool-btn {
+  width: 30px; height: 30px;
+  border-radius: 6px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text2);
+  transition: all 0.15s;
+}
+.tool-btn:hover { background: var(--bg4); color: var(--text); }
+
+/* ── TRACKING TABLE ── */
+.track-bar {
+  display: flex; gap: 3px;
+  height: 5px; border-radius: 99px; overflow: hidden;
+  width: 80px;
+}
+.track-seg {
+  height: 100%; border-radius: 99px; flex: 1;
+}
+
+/* ── ACTIVITY FEED ── */
+.activity-list { display: flex; flex-direction: column; gap: 2px; }
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  transition: background 0.1s;
+}
+.activity-item:hover { background: var(--bg3); }
+.activity-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.activity-text { font-size: 9pt; color: var(--text2); line-height: 1.5; }
+.activity-text strong { color: var(--text); font-weight: 600; }
+.activity-time { font-size: 7.5pt; color: var(--text3); margin-top: 2px; }
+
+/* ── CARDS GRID ── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+/* ── ADMIN PANEL ── */
+.admin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.device-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg3);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  border: 1px solid var(--border2);
+}
+.device-icon { font-size: 18px; flex-shrink: 0; }
+.device-info { flex: 1; }
+.device-name { font-size: 9pt; font-weight: 600; color: var(--text); }
+.device-id { font-size: 7.5pt; color: var(--text3); font-family: monospace; }
+
+/* ── TOGGLE ── */
+.toggle {
+  width: 36px; height: 20px;
+  background: var(--bg4);
+  border-radius: 99px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+  border: 1px solid var(--border2);
+}
+.toggle.on { background: var(--lime); border-color: var(--lime); }
+[data-theme="light"] .toggle.on { background: var(--navy); border-color: var(--navy); }
+.toggle::after {
+  content: '';
+  width: 14px; height: 14px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px; left: 2px;
+  transition: left 0.2s;
+}
+.toggle.on::after { left: 18px; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--bg3);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  margin-bottom: 18px;
+  width: fit-content;
+}
+.tab {
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 9pt;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.tab.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+
+/* ── QUICK ACTIONS ── */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.quick-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.quick-card:hover {
+  border-color: var(--lime);
+  background: var(--accent-dim);
+  transform: translateY(-2px);
+}
+[data-theme="light"] .quick-card:hover { border-color: var(--navy); background: var(--bg3); }
+.quick-icon { font-size: 24px; margin-bottom: 8px; }
+.quick-label { font-size: 9pt; font-weight: 600; color: var(--text2); }
+
+/* ── NOTIFICATION ── */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--lime);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 9.5pt;
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  z-index: 999;
+  transform: translateX(120%);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  max-width: 320px;
+}
+.toast.show { transform: translateX(0); }
+.toast-icon { font-size: 16px; flex-shrink: 0; }
+
+/* ── MOBILE OVERLAY ── */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 99;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .quick-actions { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-overlay.open { display: block; }
+  .main { margin-left: 0; }
+  .hamburger { display: flex; }
+  .topbar-search { display: none; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .quick-actions { grid-template-columns: repeat(2, 1fr); }
+  .scraper-grid { grid-template-columns: 1fr; }
+  .admin-grid { grid-template-columns: 1fr; }
+  .content { padding: 16px; }
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── DASH GRID ── */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+}
+
+/* ── RESPONSIVE VISIBILITY ── */
+.mobile-only { display: none; }
+.desktop-only { display: block; }
+
+@media (max-width: 768px) {
+  .mobile-only { display: block; }
+  .desktop-only { display: none !important; }
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── LEAD CARDS (mobile) ── */
+.lead-cards { display: flex; flex-direction: column; gap: 10px; }
+
+.lead-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  transition: transform 0.15s;
+}
+.lead-card:hover { transform: translateY(-1px); }
+
+.lead-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 10pt;
+}
+
+.lead-card-email {
+  font-family: monospace;
+  font-size: 8.5pt;
+  color: var(--text2);
+  margin-bottom: 10px;
+  word-break: break-all;
+}
+
+.lead-card-bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ── MOBILE TABLE → CARD ── */
+@media (max-width: 640px) {
+  .table-wrap { overflow-x: visible; }
+
+  table thead { display: none; }
+
+  table tbody tr {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    padding: 12px 14px;
+  }
+  table tbody tr:hover td { background: transparent; }
+
+  table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: none;
+    font-size: 9pt;
+    gap: 8px;
+  }
+
+  table tbody td::before {
+    content: attr(data-label);
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 80px;
+    flex-shrink: 0;
+  }
+
+  /* Hide checkbox on mobile */
+  table tbody td.checkbox-cell,
+  table tbody td:first-child:has(input[type=checkbox]) {
+    display: none;
+  }
+
+  /* Dashboard 2-col layout fix */
+  #page-dashboard > div:last-child {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Email composer grid fix */
+  #page-email > div {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Tracking / admin grid fix */
+  #page-admin .admin-grid,
+  #page-settings .admin-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .composer-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+/* ── EMPTY STATE ── */
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text3);
+}
+.empty-icon { font-size: 36px; margin-bottom: 10px; opacity: 0.4; }
+.empty-text { font-size: 9.5pt; }
+
+/* ── LOADING SPINNER ── */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--bg4);
+  border-top-color: var(--lime);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── HERO ACCENT ── */
+.lime-text { color: var(--lime); }
+[data-theme="light"] .lime-text { color: var(--navy); font-weight: 700; }
+
+.gradient-text {
+  background: linear-gradient(90deg, var(--lime), var(--info));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">CH</div>
+    <div class="logo-text">Client<span>Hunt</span></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard', this)">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('scraper', this)">
+      <span class="nav-icon">🔍</span> Find Clients
+      <span class="nav-badge">New</span>
+    </div>
+    <div class="nav-item" onclick="showPage('leads', this)">
+      <span class="nav-icon">👥</span> Lead List
+    </div>
+    <div class="nav-item" onclick="showPage('fiverr', this)">
+      <span class="nav-icon">🎯</span> Fiverr Hunter
+    </div>
+
+    <div class="nav-label">Outreach</div>
+    <div class="nav-item" onclick="showPage('email', this)">
+      <span class="nav-icon">✉️</span> Bulk Email
+    </div>
+    <div class="nav-item" onclick="showPage('whatsapp', this)">
+      <span class="nav-icon">💬</span> WhatsApp
+    </div>
+    <div class="nav-item" onclick="showPage('tracking', this)">
+      <span class="nav-icon">📈</span> Tracking
+    </div>
+    <div class="nav-item" onclick="showPage('followup', this)">
+      <span class="nav-icon">🔔</span> Follow-up
+    </div>
+
+    <div class="nav-label">Advanced</div>
+    <div class="nav-item" onclick="showPage('warmup', this)">
+      <span class="nav-icon">🔥</span> Email Warm-up
+    </div>
+    <div class="nav-item" onclick="showPage('templates', this)">
+      <span class="nav-icon">🎨</span> Email Templates
+    </div>
+    <div class="nav-item" onclick="showPage('competitor', this)">
+      <span class="nav-icon">🔭</span> Competitor Hunt
+    </div>
+    <div class="nav-item" onclick="showPage('blacklist', this)">
+      <span class="nav-icon">🚫</span> Blacklist
+    </div>
+
+    <div class="nav-label">System</div>
+    <div class="nav-item" onclick="showPage('admin', this)">
+      <span class="nav-icon">⚙️</span> Admin Panel
+    </div>
+    <div class="nav-item" onclick="showPage('settings', this)">
+      <span class="nav-icon">🛠️</span> Settings
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">S</div>
+      <div class="user-info">
+        <div class="user-name">Sadekur Rahman</div>
+        <div class="user-plan">✦ Lifetime License</div>
+      </div>
+      <span style="color:var(--text3); font-size:12px;">⋯</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search leads, emails...">
+    </div>
+    <div class="topbar-btn" onclick="toggleTheme()" title="Toggle theme">🌙</div>
+    <div class="topbar-btn" title="Notifications">
+      🔔
+      <div class="notif-dot"></div>
+    </div>
+    <div class="topbar-btn" title="Help">❓</div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Leads</div>
+          <div class="stat-value">1,248</div>
+          <div class="stat-change up">▲ 12% this week</div>
+          <div class="stat-icon">👥</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-label">Valid Emails</div>
+          <div class="stat-value">986</div>
+          <div class="stat-change up">▲ 8% this week</div>
+          <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-card info">
+          <div class="stat-label">Emails Sent</div>
+          <div class="stat-value">432</div>
+          <div class="stat-change up">▲ 24% this week</div>
+          <div class="stat-icon">📤</div>
+        </div>
+        <div class="stat-card danger">
+          <div class="stat-label">Open Rate</div>
+          <div class="stat-value">34%</div>
+          <div class="stat-change down">▼ 2% this week</div>
+          <div class="stat-icon">👁️</div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <div class="quick-card" onclick="showPage('scraper', document.querySelector('[onclick*=scraper]'))">
+          <div class="quick-icon">🔍</div>
+          <div class="quick-label">Find Clients</div>
+        </div>
+        <div class="quick-card" onclick="showPage('email', document.querySelector('[onclick*=email]'))">
+          <div class="quick-icon">✉️</div>
+          <div class="quick-label">Send Emails</div>
+        </div>
+        <div class="quick-card" onclick="showPage('fiverr', document.querySelector('[onclick*=fiverr]'))">
+          <div class="quick-icon">🎯</div>
+          <div class="quick-label">Fiverr Hunt</div>
+        </div>
+        <div class="quick-card" onclick="showPage('followup', document.querySelector('[onclick*=followup]'))">
+          <div class="quick-icon">🔔</div>
+          <div class="quick-label">Follow-ups</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div>
+          <div class="section-header">
+            <div>
+              <div class="section-title">Recent Leads</div>
+              <div class="section-sub">Latest scraped contacts</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="showPage('leads', document.querySelector('[onclick*=leads]'))">View All →</button>
+          </div>
+
+          <!-- Desktop table -->
+          <div class="table-wrap desktop-only">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Source</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>James Wilson</strong><br><span style="font-size:7.5pt;color:var(--text3);">🇺🇸 USA</span></td>
+                  <td style="font-family:monospace; font-size:8.5pt;">james@wilsondesign.com</td>
+                  <td><span class="badge badge-blue">Google</span></td>
+                  <td><span class="badge badge-green">✓ Valid</span></td>
+                  <td><button class="btn btn-primary btn-sm">Send</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Sarah Chen</strong><br><span style="font-size:7.5pt;color:var(--text3);">🇨🇦 Canada</span></td>
+                  <td style="font-family:monospace; font-size:8.5pt;">sarah@techstartup.ca</td>
+                  <td><span class="badge badge-lime">Fiverr</span></td>
+                  <td><span class="badge badge-green">✓ Valid</span></td>
+                  <td><button class="btn btn-primary btn-sm">Send</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Mike Thompson</strong><br><span style="font-size:7.5pt;color:var(--text3);">🇬🇧 UK</span></td>
+                  <td style="font-family:monospace; font-size:8.5pt;">m.thompson@agency.co.uk</td>
+                  <td><span class="badge badge-blue">Google</span></td>
+                  <td><span class="badge badge-yellow">? Verify</span></td>
+                  <td><button class="btn btn-outline btn-sm">Verify</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Anna Fischer</strong><br><span style="font-size:7.5pt;color:var(--text3);">🇩🇪 Germany</span></td>
+                  <td style="font-family:monospace; font-size:8.5pt;">anna@fischer-gmbh.de</td>
+                  <td><span class="badge badge-blue">LinkedIn</span></td>
+                  <td><span class="badge badge-red">✗ Invalid</span></td>
+                  <td><button class="btn btn-danger btn-sm">Remove</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile cards -->
+          <div class="mobile-only lead-cards">
+            <div class="lead-card">
+              <div class="lead-card-top">
+                <div><strong>James Wilson</strong> <span style="font-size:8pt;color:var(--text3);">🇺🇸 USA</span></div>
+                <span class="badge badge-green">✓ Valid</span>
+              </div>
+              <div class="lead-card-email">james@wilsondesign.com</div>
+              <div class="lead-card-bot">
+                <span class="badge badge-blue">Google</span>
+                <button class="btn btn-primary btn-sm">Send</button>
+              </div>
+            </div>
+            <div class="lead-card">
+              <div class="lead-card-top">
+                <div><strong>Sarah Chen</strong> <span style="font-size:8pt;color:var(--text3);">🇨🇦 Canada</span></div>
+                <span class="badge badge-green">✓ Valid</span>
+              </div>
+              <div class="lead-card-email">sarah@techstartup.ca</div>
+              <div class="lead-card-bot">
+                <span class="badge badge-lime">Fiverr</span>
+                <button class="btn btn-primary btn-sm">Send</button>
+              </div>
+            </div>
+            <div class="lead-card">
+              <div class="lead-card-top">
+                <div><strong>Mike Thompson</strong> <span style="font-size:8pt;color:var(--text3);">🇬🇧 UK</span></div>
+                <span class="badge badge-yellow">? Verify</span>
+              </div>
+              <div class="lead-card-email">m.thompson@agency.co.uk</div>
+              <div class="lead-card-bot">
+                <span class="badge badge-blue">Google</span>
+                <button class="btn btn-outline btn-sm">Verify</button>
+              </div>
+            </div>
+            <div class="lead-card">
+              <div class="lead-card-top">
+                <div><strong>Anna Fischer</strong> <span style="font-size:8pt;color:var(--text3);">🇩🇪 Germany</span></div>
+                <span class="badge badge-red">✗ Invalid</span>
+              </div>
+              <div class="lead-card-email">anna@fischer-gmbh.de</div>
+              <div class="lead-card-bot">
+                <span class="badge badge-blue">LinkedIn</span>
+                <button class="btn btn-danger btn-sm">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header">
+            <div class="section-title">Activity</div>
+          </div>
+          <div style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius); padding:14px;">
+            <div class="activity-list">
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--lime);"></div>
+                <div>
+                  <div class="activity-text"><strong>48 leads</strong> scraped from Google</div>
+                  <div class="activity-time">2 min ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--info);"></div>
+                <div>
+                  <div class="activity-text"><strong>Email campaign</strong> sent to 120 leads</div>
+                  <div class="activity-time">1 hour ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--success);"></div>
+                <div>
+                  <div class="activity-text"><strong>James Wilson</strong> opened your email</div>
+                  <div class="activity-time">3 hours ago</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--warning);"></div>
+                <div>
+                  <div class="activity-text"><strong>Follow-up</strong> sent to 24 leads</div>
+                  <div class="activity-time">Yesterday</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--success);"></div>
+                <div>
+                  <div class="activity-text"><strong>Sarah Chen</strong> replied to email</div>
+                  <div class="activity-time">Yesterday</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:var(--lime);"></div>
+                <div>
+                  <div class="activity-text"><strong>Fiverr scan</strong> — 32 reviewers found</div>
+                  <div class="activity-time">2 days ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /dash-grid -->
+    </div>
+
+    <!-- ══ FIND CLIENTS / SCRAPER ══ -->
+    <div class="page" id="page-scraper">
+      <div class="scraper-box">
+        <div class="section-title">🔍 Find Clients</div>
+        <div style="font-size:9pt; color:var(--text3); margin-top:4px;">Search Google, LinkedIn & web to find potential clients and extract their contact info.</div>
+        <div class="scraper-grid">
+          <div class="form-group">
+            <label class="form-label">Keyword / Niche</label>
+            <input class="form-input" type="text" placeholder="e.g. plumber, web agency, restaurant...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Country</label>
+            <select class="form-input">
+              <option>🌍 All Countries</option>
+              <option>🇺🇸 United States</option>
+              <option>🇬🇧 United Kingdom</option>
+              <option>🇨🇦 Canada</option>
+              <option>🇦🇺 Australia</option>
+              <option>🇩🇪 Germany</option>
+              <option>🇧🇩 Bangladesh</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Source</label>
+            <select class="form-input">
+              <option>Google Search</option>
+              <option>LinkedIn Public</option>
+              <option>Both</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="startScrape()">
+            🚀 Start Search
+          </button>
+        </div>
+        <div id="scrapeProgress" style="display:none;">
+          <div style="display:flex; align-items:center; gap:10px; margin-top:12px;">
+            <div class="spinner"></div>
+            <span style="font-size:9pt; color:var(--text2);" id="scrapeStatus">Searching Google...</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Search Results</div>
+          <div class="section-sub">Click + to add to your lead list</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm">⬇ Export CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="showToast('✅ All added to lead list!')">+ Add All</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="table-search">
+            <span>🔍</span>
+            <input type="text" placeholder="Filter results...">
+          </div>
+          <select class="form-input" style="width:auto; padding:6px 10px;">
+            <option>All Status</option>
+            <option>Valid Email</option>
+            <option>No Email</option>
+          </select>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th class="checkbox-cell"><input type="checkbox" onclick="toggleAll(this)"></th>
+              <th>Business / Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Country</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Add</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>Green Plumbing Co.</strong><br><span style="font-size:7.5pt;color:var(--text3);">greenplumbing.com</span></td>
+              <td style="font-family:monospace; font-size:8.5pt;">info@greenplumbing.com</td>
+              <td style="font-size:8.5pt;">+1 (555) 234-5678</td>
+              <td>🇺🇸 USA</td>
+              <td><span class="badge badge-blue">Google</span></td>
+              <td><span class="badge badge-green">✓ Valid</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showToast('✅ Added to leads!')">+</button></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>FixIt Fast Plumbers</strong><br><span style="font-size:7.5pt;color:var(--text3);">fixitfast.ca</span></td>
+              <td style="font-family:monospace; font-size:8.5pt;">contact@fixitfast.ca</td>
+              <td style="font-size:8.5pt;">+1 (416) 987-6543</td>
+              <td>🇨🇦 Canada</td>
+              <td><span class="badge badge-blue">Google</span></td>
+              <td><span class="badge badge-green">✓ Valid</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showToast('✅ Added to leads!')">+</button></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>London Pipe Services</strong><br><span style="font-size:7.5pt;color:var(--text3);">londonpipes.co.uk</span></td>
+              <td style="font-family:monospace; font-size:8.5pt; color:var(--text3);">Not found</td>
+              <td style="font-size:8.5pt;">+44 20 7946 0958</td>
+              <td>🇬🇧 UK</td>
+              <td><span class="badge badge-blue">Google</span></td>
+              <td><span class="badge badge-gray">No Email</span></td>
+              <td><button class="btn btn-outline btn-sm">Skip</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ LEADS ══ -->
+    <div class="page" id="page-leads">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Lead List</div>
+          <div class="section-sub">1,248 total leads</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm">⬆ Import CSV</button>
+          <button class="btn btn-outline btn-sm">⬇ Export CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="showToast('📧 Email composer opened!')">✉ Send Email</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active">All (1,248)</div>
+        <div class="tab">Hot Lead 🔥 (48)</div>
+        <div class="tab">Contacted (432)</div>
+        <div class="tab">Replied (24)</div>
+        <div class="tab">Blacklist (12)</div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="table-search">
+            <span>🔍</span>
+            <input type="text" placeholder="Search by name, email, country...">
+          </div>
+          <select class="form-input" style="width:auto; padding:6px 10px;">
+            <option>All Countries</option>
+            <option>🇺🇸 USA</option>
+            <option>🇨🇦 Canada</option>
+            <option>🇬🇧 UK</option>
+          </select>
+          <select class="form-input" style="width:auto; padding:6px 10px;">
+            <option>All Sources</option>
+            <option>Google</option>
+            <option>Fiverr</option>
+            <option>LinkedIn</option>
+            <option>CSV Import</option>
+          </select>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th class="checkbox-cell"><input type="checkbox" onclick="toggleAll(this)"></th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Country</th>
+              <th>Source</th>
+              <th>Email Status</th>
+              <th>Lead Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>James Wilson</strong></td>
+              <td style="font-family:monospace; font-size:8.5pt;">james@wilsondesign.com</td>
+              <td style="font-size:8.5pt;">+1 555 234 5678</td>
+              <td>🇺🇸 USA</td>
+              <td><span class="badge badge-blue">Google</span></td>
+              <td><span class="badge badge-green">✓ Valid</span></td>
+              <td><span class="badge badge-lime">🔥 Hot</span></td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-primary btn-sm" onclick="showToast('✉ Email sent!')">Send</button>
+                <button class="btn btn-danger btn-sm" style="margin-left:4px;">🗑</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>Sarah Chen</strong></td>
+              <td style="font-family:monospace; font-size:8.5pt;">sarah@techstartup.ca</td>
+              <td style="font-size:8.5pt;">+1 416 987 6543</td>
+              <td>🇨🇦 Canada</td>
+              <td><span class="badge badge-lime">Fiverr</span></td>
+              <td><span class="badge badge-green">✓ Valid</span></td>
+              <td><span class="badge badge-blue">Replied ✓</span></td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-outline btn-sm">View</button>
+                <button class="btn btn-danger btn-sm" style="margin-left:4px;">🗑</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>Mike Thompson</strong></td>
+              <td style="font-family:monospace; font-size:8.5pt;">m.thompson@agency.co.uk</td>
+              <td style="font-size:8.5pt;">+44 20 7946 0958</td>
+              <td>🇬🇧 UK</td>
+              <td><span class="badge badge-blue">Google</span></td>
+              <td><span class="badge badge-yellow">? Verify</span></td>
+              <td><span class="badge badge-gray">New</span></td>
+              <td style="white-space:nowrap;">
+                <button class="btn btn-outline btn-sm">Verify</button>
+                <button class="btn btn-danger btn-sm" style="margin-left:4px;">🗑</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ FIVERR HUNTER ══ -->
+    <div class="page" id="page-fiverr">
+      <div class="scraper-box">
+        <div class="section-title">🎯 Fiverr Reviewer Hunter</div>
+        <div style="font-size:9pt; color:var(--text3); margin-top:4px;">Paste a Fiverr seller URL. We'll extract all reviewers and search their contact info on Google & LinkedIn.</div>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:12px; align-items:end; margin-top:16px;">
+          <div class="form-group">
+            <label class="form-label">Fiverr Seller URL</label>
+            <input class="form-input" type="text" placeholder="https://www.fiverr.com/username">
+          </div>
+          <button class="btn btn-primary" onclick="startFiverrScan()">🎯 Start Scan</button>
+        </div>
+        <div id="fiverrProgress" style="display:none; margin-top:12px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="spinner"></div>
+            <span style="font-size:9pt; color:var(--text2);" id="fiverrStatus">Extracting reviewers...</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="fiverrFill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Reviewers Found</div>
+          <div class="section-sub">Matched via Google & LinkedIn</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="showToast('✅ All matched leads added!')">+ Add All Matched</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="checkbox-cell"><input type="checkbox"></th>
+              <th>Reviewer Name</th>
+              <th>Country (Fiverr)</th>
+              <th>LinkedIn Match</th>
+              <th>Email Found</th>
+              <th>Fiverr Account</th>
+              <th>Add</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>John Martinez</strong></td>
+              <td>🇺🇸 USA</td>
+              <td><span class="badge badge-green">✓ Matched</span></td>
+              <td style="font-family:monospace; font-size:8.5pt;">john@martinez.biz</td>
+              <td><span class="badge badge-lime">Yes</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showToast('✅ Added!')">+</button></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>Emma Clarke</strong></td>
+              <td>🇬🇧 UK</td>
+              <td><span class="badge badge-green">✓ Matched</span></td>
+              <td style="font-family:monospace; font-size:8.5pt;">emma@clarkedesign.co.uk</td>
+              <td><span class="badge badge-lime">Yes</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showToast('✅ Added!')">+</button></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>Liu Wei</strong></td>
+              <td>🇨🇳 China</td>
+              <td><span class="badge badge-yellow">? Multiple</span></td>
+              <td style="font-family:monospace; font-size:8.5pt; color:var(--text3);">Not found</td>
+              <td><span class="badge badge-gray">No</span></td>
+              <td><button class="btn btn-outline btn-sm">Skip</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ BULK EMAIL ══ -->
+    <div class="page" id="page-email">
+      <div style="display:grid; grid-template-columns:1fr 300px; gap:16px;">
+        <div>
+          <div class="section-header">
+            <div class="section-title">✉️ Bulk Email Composer</div>
+          </div>
+          <div class="composer">
+            <div class="composer-header">
+              <span style="font-size:9.5pt; font-weight:600; color:var(--text);">New Campaign</span>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span style="font-size:8.5pt; color:var(--text3);">Recipients: <strong style="color:var(--lime);">120 selected</strong></span>
+                <button class="btn btn-outline btn-sm">Load Template</button>
+              </div>
+            </div>
+            <div class="composer-body">
+              <div class="composer-field">
+                <span class="composer-field-label">From</span>
+                <input type="text" value="sadekur@slptech.net" placeholder="Your email">
+              </div>
+              <div class="composer-field">
+                <span class="composer-field-label">To</span>
+                <input type="text" value="120 selected leads" placeholder="Recipients">
+              </div>
+              <div class="composer-field">
+                <span class="composer-field-label">Subject</span>
+                <input type="text" value="Let's grow your business together 🚀" placeholder="Email subject">
+              </div>
+              <textarea class="composer-textarea" placeholder="Write your email here...">Hi {{first_name}},
+
+I came across your business and I think I can help you grow your online presence significantly.
+
+I specialize in graphic design and digital marketing, and I'd love to show you what I can do for your brand.
+
+Would you be open to a quick 10-minute call this week?
+
+Best regards,
+Sadekur Rahman
+SLP Tech | www.slptech.net</textarea>
+            </div>
+            <div class="composer-footer">
+              <div class="composer-tools">
+                <div class="tool-btn" title="Bold">B</div>
+                <div class="tool-btn" title="Attach">📎</div>
+                <div class="tool-btn" title="Link">🔗</div>
+                <div class="tool-btn" title="Emoji">😊</div>
+                <div class="tool-btn" title="AI Improve" onclick="showToast('🤖 AI improving subject line...')">✨</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-outline">💾 Save Template</button>
+                <button class="btn btn-primary" onclick="showToast('🚀 Campaign launched! Sending to 120 leads...')">🚀 Send Campaign</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header"><div class="section-title">Campaign Settings</div></div>
+          <div style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius); padding:16px;">
+            <div style="margin-bottom:14px;">
+              <div class="form-label" style="margin-bottom:6px;">Send Schedule</div>
+              <select class="form-input">
+                <option>Send Now</option>
+                <option>Tomorrow 9 AM</option>
+                <option>Custom Time</option>
+              </select>
+            </div>
+            <div style="margin-bottom:14px;">
+              <div class="form-label" style="margin-bottom:6px;">Auto Follow-up</div>
+              <select class="form-input">
+                <option>After 3 days</option>
+                <option>After 5 days</option>
+                <option>After 7 days</option>
+                <option>Disabled</option>
+              </select>
+            </div>
+            <div style="margin-bottom:14px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <span class="form-label">Track Opens</span>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <span class="form-label">Track Clicks</span>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="form-label">Unsubscribe Link</span>
+                <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+              </div>
+            </div>
+            <div style="background:var(--bg3); border-radius:var(--radius-sm); padding:12px; font-size:8.5pt; color:var(--text2);">
+              📧 Using <strong>Brevo SMTP</strong><br>
+              Daily limit: <span class="lime-text">300 emails</span><br>
+              Sent today: <strong>120</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ WHATSAPP ══ -->
+    <div class="page" id="page-whatsapp">
+      <div class="scraper-box">
+        <div class="section-title">💬 WhatsApp Bulk Sender</div>
+        <div style="font-size:9pt; color:var(--text3); margin-top:4px;">Send personalized WhatsApp messages to your leads. Requires WhatsApp Business API.</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 280px; gap:16px;">
+        <div class="composer">
+          <div class="composer-header">
+            <span style="font-size:9.5pt; font-weight:600;">New WhatsApp Campaign</span>
+            <span style="font-size:8.5pt; color:var(--text3);">Selected: <strong style="color:var(--lime);">45 leads with phone</strong></span>
+          </div>
+          <div class="composer-body">
+            <div class="composer-field">
+              <span class="composer-field-label">Template</span>
+              <select style="background:none; border:none; outline:none; color:var(--text); font-family:'Inter'; font-size:9.5pt; flex:1; cursor:pointer;">
+                <option>Business Intro</option>
+                <option>Follow Up</option>
+                <option>Custom</option>
+              </select>
+            </div>
+            <textarea class="composer-textarea" style="min-height:120px;">Hi {{first_name}}! 👋
+
+I help businesses like yours get more clients through design & digital marketing.
+
+Can I show you some of my work? 🎨
+
+Reply YES and I'll send you my portfolio!
+
+— Sadekur | SLP Tech</textarea>
+          </div>
+          <div class="composer-footer">
+            <span style="font-size:8pt; color:var(--text3);">📎 Can attach image/PDF</span>
+            <button class="btn btn-primary" onclick="showToast('💬 WhatsApp messages queued!')">💬 Send Messages</button>
+          </div>
+        </div>
+        <div>
+          <div style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius); padding:16px;">
+            <div class="section-title" style="font-size:10pt; margin-bottom:12px;">Stats</div>
+            <div class="stat-card" style="margin-bottom:10px; padding:12px 14px;">
+              <div class="stat-label">Messages Sent</div>
+              <div class="stat-value" style="font-size:20pt;">248</div>
+            </div>
+            <div class="stat-card success" style="padding:12px 14px;">
+              <div class="stat-label">Replied</div>
+              <div class="stat-value" style="font-size:20pt;">32</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TRACKING ══ -->
+    <div class="page" id="page-tracking">
+      <div class="section-header">
+        <div class="section-title">📈 Email Tracking</div>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="stat-card"><div class="stat-label">Total Sent</div><div class="stat-value">432</div></div>
+        <div class="stat-card success"><div class="stat-label">Opened</div><div class="stat-value">147</div><div class="stat-change up">34% open rate</div></div>
+        <div class="stat-card info"><div class="stat-label">Clicked</div><div class="stat-value">48</div><div class="stat-change up">11% CTR</div></div>
+        <div class="stat-card danger"><div class="stat-label">Replied</div><div class="stat-value">24</div><div class="stat-change up">5.5% reply rate</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Recipient</th>
+              <th>Subject</th>
+              <th>Sent</th>
+              <th>Opened</th>
+              <th>Clicked</th>
+              <th>Replied</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>James Wilson</strong><br><span style="font-size:7.5pt;color:var(--text3);">james@wilsondesign.com</span></td>
+              <td style="font-size:8.5pt;">Let's grow your business 🚀</td>
+              <td style="font-size:8.5pt;">Jun 10, 9:00 AM</td>
+              <td><span class="badge badge-green">✓ 3x</span></td>
+              <td><span class="badge badge-blue">✓ 1x</span></td>
+              <td><span class="badge badge-lime">✓ YES</span></td>
+              <td><span class="badge badge-lime">🔥 Hot</span></td>
+            </tr>
+            <tr>
+              <td><strong>Sarah Chen</strong><br><span style="font-size:7.5pt;color:var(--text3);">sarah@techstartup.ca</span></td>
+              <td style="font-size:8.5pt;">Let's grow your business 🚀</td>
+              <td style="font-size:8.5pt;">Jun 10, 9:00 AM</td>
+              <td><span class="badge badge-green">✓ 1x</span></td>
+              <td><span class="badge badge-gray">—</span></td>
+              <td><span class="badge badge-gray">—</span></td>
+              <td><span class="badge badge-yellow">Opened</span></td>
+            </tr>
+            <tr>
+              <td><strong>Mike Thompson</strong><br><span style="font-size:7.5pt;color:var(--text3);">m.thompson@agency.co.uk</span></td>
+              <td style="font-size:8.5pt;">Let's grow your business 🚀</td>
+              <td style="font-size:8.5pt;">Jun 10, 9:00 AM</td>
+              <td><span class="badge badge-gray">—</span></td>
+              <td><span class="badge badge-gray">—</span></td>
+              <td><span class="badge badge-gray">—</span></td>
+              <td><span class="badge badge-blue">Sent</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ FOLLOW UP ══ -->
+    <div class="page" id="page-followup">
+      <div class="section-header">
+        <div><div class="section-title">🔔 Auto Follow-up</div><div class="section-sub">Automatic follow-ups for leads who haven't replied</div></div>
+        <button class="btn btn-primary btn-sm" onclick="showToast('✅ Follow-up rule saved!')">+ New Rule</button>
+      </div>
+      <div class="cards-grid">
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <span style="font-size:10pt; font-weight:700;">3-Day Follow-up</span>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div style="font-size:8.5pt; color:var(--text3); margin-bottom:12px;">Send if no reply after 3 days</div>
+          <div style="font-size:8.5pt; color:var(--text2);">📤 Sent to: <strong>48 leads</strong></div>
+          <div style="font-size:8.5pt; color:var(--text2); margin-top:4px;">📬 Next send: <strong>Tomorrow 9AM</strong></div>
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm">Edit</button>
+            <button class="btn btn-danger btn-sm">Pause</button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <span style="font-size:10pt; font-weight:700;">7-Day Follow-up</span>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div style="font-size:8.5pt; color:var(--text3); margin-bottom:12px;">Final follow-up if still no reply</div>
+          <div style="font-size:8.5pt; color:var(--text2);">📤 Sent to: <strong>24 leads</strong></div>
+          <div style="font-size:8.5pt; color:var(--text3); margin-top:4px;">⏸ Currently paused</div>
+          <div style="margin-top:12px; display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm">Edit</button>
+            <button class="btn btn-primary btn-sm">Activate</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header"><div class="section-title">Pending Follow-ups</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Lead</th><th>Last Email</th><th>Days Since</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Mike Thompson</strong><br><span style="font-size:7.5pt;color:var(--text3);">UK</span></td>
+              <td style="font-size:8.5pt;">Jun 7, 9:00 AM</td>
+              <td><span class="badge badge-yellow">3 days</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showToast('📧 Follow-up sent!')">Send Now</button></td>
+            </tr>
+            <tr>
+              <td><strong>Anna Fischer</strong><br><span style="font-size:7.5pt;color:var(--text3);">Germany</span></td>
+              <td style="font-size:8.5pt;">Jun 5, 11:00 AM</td>
+              <td><span class="badge badge-red">5 days</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showToast('📧 Follow-up sent!')">Send Now</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ ADMIN PANEL ══ -->
+    <div class="page" id="page-admin">
+      <div class="section-header">
+        <div class="section-title">⚙️ Admin Panel</div>
+      </div>
+      <div class="admin-grid">
+        <div>
+          <div class="section-title" style="font-size:10pt; margin-bottom:12px;">👤 Users & Licenses</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>User</th><th>License</th><th>Devices</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Sadekur Rahman</strong><br><span style="font-size:7.5pt;color:var(--text3);">admin@slptech.net</span></td>
+                  <td><span class="badge badge-lime">Lifetime</span></td>
+                  <td>2/2</td>
+                  <td><span class="badge badge-green">Active</span></td>
+                  <td><button class="btn btn-outline btn-sm">Manage</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Rahim Ahmed</strong><br><span style="font-size:7.5pt;color:var(--text3);">rahim@example.com</span></td>
+                  <td><span class="badge badge-blue">Lifetime</span></td>
+                  <td>1/2</td>
+                  <td><span class="badge badge-green">Active</span></td>
+                  <td><button class="btn btn-outline btn-sm">Manage</button></td>
+                </tr>
+                <tr>
+                  <td><strong>Karim Islam</strong><br><span style="font-size:7.5pt;color:var(--text3);">karim@example.com</span></td>
+                  <td><span class="badge badge-blue">Lifetime</span></td>
+                  <td>2/2</td>
+                  <td><span class="badge badge-red">Blocked</span></td>
+                  <td><button class="btn btn-primary btn-sm" onclick="showToast('✅ Device unlocked!')">Unlock</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title" style="font-size:10pt; margin-bottom:12px;">💻 Device Management</div>
+          <div style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius); padding:16px;">
+            <div style="font-size:9pt; color:var(--text2); margin-bottom:12px;">Karim Islam — <span class="badge badge-red">Blocked</span></div>
+            <div class="device-item">
+              <div class="device-icon">💻</div>
+              <div class="device-info">
+                <div class="device-name">Windows PC — Chrome</div>
+                <div class="device-id">HW: A1B2C3D4 | IP: 103.x.x.x</div>
+              </div>
+              <span class="badge badge-green">Active</span>
+            </div>
+            <div class="device-item">
+              <div class="device-icon">📱</div>
+              <div class="device-info">
+                <div class="device-name">Android — Mobile Chrome</div>
+                <div class="device-id">HW: E5F6G7H8 | IP: 45.x.x.x</div>
+              </div>
+              <span class="badge badge-green">Active</span>
+            </div>
+            <div class="device-item" style="border-color:var(--danger); background:var(--danger-dim);">
+              <div class="device-icon">🚫</div>
+              <div class="device-info">
+                <div class="device-name">3rd Device — BLOCKED</div>
+                <div class="device-id">HW: X9Y0Z1W2 | IP: 202.x.x.x</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="showToast('✅ Device unlocked!')">Unlock</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="font-size:10pt; margin-bottom:12px;">📊 System Stats</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value">12</div></div>
+        <div class="stat-card success"><div class="stat-label">Active Licenses</div><div class="stat-value">10</div></div>
+        <div class="stat-card info"><div class="stat-label">Total Revenue</div><div class="stat-value">৳30k</div></div>
+        <div class="stat-card danger"><div class="stat-label">Blocked Devices</div><div class="stat-value">2</div></div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS ══ -->
+    <div class="page" id="page-settings">
+      <div class="section-title" style="margin-bottom:18px;">🛠️ Settings</div>
+      <div class="admin-grid">
+        <div style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius); padding:20px;">
+          <div style="font-size:10pt; font-weight:700; margin-bottom:14px;">SMTP / Email Config</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">SMTP Provider</label>
+            <select class="form-input"><option>Brevo (Sendinblue)</option><option>Gmail</option><option>Custom SMTP</option></select>
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">SMTP Host</label>
+            <input class="form-input" type="text" value="smtp-relay.brevo.com">
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">API Key</label>
+            <input class="form-input" type="password" value="••••••••••••••••">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('✅ SMTP settings saved!')">Save</button>
+        </div>
+        <div style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius); padding:20px;">
+          <div style="font-size:10pt; font-weight:700; margin-bottom:14px;">API Keys</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">Google Search API</label>
+            <input class="form-input" type="password" placeholder="AIza...">
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">Gemini API Key</label>
+            <input class="form-input" type="password" placeholder="AIza...">
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">Hunter.io API</label>
+            <input class="form-input" type="password" placeholder="hunter_...">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('✅ API keys saved!')">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ EMAIL WARM-UP ══ -->
+    <div class="page" id="page-warmup">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🔥 Email Warm-up</div>
+          <div class="section-sub">নতুন email দিয়ে bulk mail পাঠানোর আগে warm-up করুন — spam এ যাবে না</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="showToast('🔥 Warm-up started!')">▶ Start Warm-up</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Warm-up Score</div>
+          <div class="stat-value" style="color:var(--lime);">78<span style="font-size:14pt;">/100</span></div>
+          <div class="stat-change up">▲ Good health</div>
+          <div class="stat-icon">❤️</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-label">Days Active</div>
+          <div class="stat-value">14</div>
+          <div class="stat-change up">Keep going!</div>
+          <div class="stat-icon">📅</div>
+        </div>
+        <div class="stat-card info">
+          <div class="stat-label">Emails Warmed</div>
+          <div class="stat-value">280</div>
+          <div class="stat-change up">20/day avg</div>
+          <div class="stat-icon">📧</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Spam Rate</div>
+          <div class="stat-value">0.8%</div>
+          <div class="stat-change up">▲ Excellent</div>
+          <div class="stat-icon">✅</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;">
+        <div style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius); padding:20px;">
+          <div class="section-title" style="font-size:10pt; margin-bottom:14px;">Warm-up Settings</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">Email to Warm-up</label>
+            <input class="form-input" type="email" value="sadekur@slptech.net">
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">Daily Email Limit (start slow)</label>
+            <select class="form-input">
+              <option>5 emails/day (Week 1)</option>
+              <option>15 emails/day (Week 2)</option>
+              <option>30 emails/day (Week 3)</option>
+              <option>50 emails/day (Week 4+)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">Warm-up Duration</label>
+            <select class="form-input">
+              <option>30 days (Recommended)</option>
+              <option>21 days</option>
+              <option>14 days</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid var(--border2); margin-top:8px;">
+            <span class="form-label">Auto Reply (boosts score)</span>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid var(--border2);">
+            <span class="form-label">Mark as Not Spam</span>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%; margin-top:14px; justify-content:center;" onclick="showToast('✅ Warm-up settings saved!')">Save & Start</button>
+        </div>
+
+        <div style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius); padding:20px;">
+          <div class="section-title" style="font-size:10pt; margin-bottom:14px;">Warm-up Progress (14 days)</div>
+          <div id="warmupChart" style="height:180px; display:flex; align-items:flex-end; gap:5px; padding:0 4px; border-bottom:1px solid var(--border2); margin-bottom:10px;">
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:7.5pt; color:var(--text3);">
+            <span>Day 1</span><span>Day 7</span><span>Day 14</span>
+          </div>
+          <div style="margin-top:14px; background:var(--bg3); border-radius:var(--radius-sm); padding:12px;">
+            <div style="font-size:8.5pt; color:var(--text2); margin-bottom:6px;">📊 Inbox Placement Rate</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:92%;"></div></div>
+            <div style="font-size:8pt; color:var(--success); margin-top:4px; text-align:right;">92% inbox • 8% promotions • 0% spam</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-bottom:12px;">Daily Log</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Sent</th><th>Received</th><th>Replied</th><th>Inbox %</th><th>Score</th></tr></thead>
+          <tbody>
+            <tr><td>Jun 12</td><td>20</td><td>18</td><td>16</td><td><span class="badge badge-green">95%</span></td><td><span class="badge badge-lime">78</span></td></tr>
+            <tr><td>Jun 11</td><td>20</td><td>19</td><td>17</td><td><span class="badge badge-green">94%</span></td><td><span class="badge badge-lime">75</span></td></tr>
+            <tr><td>Jun 10</td><td>18</td><td>17</td><td>15</td><td><span class="badge badge-green">92%</span></td><td><span class="badge badge-lime">71</span></td></tr>
+            <tr><td>Jun 9</td><td>15</td><td>14</td><td>12</td><td><span class="badge badge-yellow">88%</span></td><td><span class="badge badge-yellow">65</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ EMAIL TEMPLATES ══ -->
+    <div class="page" id="page-templates">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🎨 Email Templates</div>
+          <div class="section-sub">Drag & drop email builder — professional templates</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="showToast('🤖 AI generating template...')">✨ AI Generate</button>
+          <button class="btn btn-primary btn-sm" onclick="showToast('✅ Template saved!')">+ New Template</button>
+        </div>
+      </div>
+
+      <!-- AI Subject Line Generator -->
+      <div class="scraper-box" style="margin-bottom:20px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <span style="font-size:16px;">✨</span>
+          <div class="section-title" style="font-size:10pt;">AI Subject Line Generator</div>
+          <span class="badge badge-lime">Gemini AI</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:12px; align-items:end;">
+          <div class="form-group">
+            <label class="form-label">Describe your email (what do you offer?)</label>
+            <input class="form-input" type="text" id="aiInput" placeholder="e.g. graphic design service for small businesses...">
+          </div>
+          <button class="btn btn-primary" onclick="generateSubjects()">✨ Generate</button>
+        </div>
+        <div id="aiResults" style="display:none; margin-top:14px;">
+          <div class="form-label" style="margin-bottom:8px;">Suggested Subject Lines:</div>
+          <div id="subjectList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Templates Grid -->
+      <div class="cards-grid">
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <span style="font-size:9.5pt; font-weight:700;">Business Intro</span>
+            <span class="badge badge-green">Active</span>
+          </div>
+          <div style="font-size:8.5pt; color:var(--text2); margin-bottom:6px;">Subject: Let's grow your business together 🚀</div>
+          <div style="font-size:8.5pt; color:var(--text3); line-height:1.6; margin-bottom:14px;">Hi {{first_name}}, I came across your business and think I can help...</div>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <span class="badge badge-blue">Open: 34%</span>
+            <span class="badge badge-lime">Reply: 5.5%</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="showToast('✅ Template loaded in composer!')">Use</button>
+            <button class="btn btn-outline btn-sm">Edit</button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <span style="font-size:9.5pt; font-weight:700;">Portfolio Showcase</span>
+            <span class="badge badge-blue">Draft</span>
+          </div>
+          <div style="font-size:8.5pt; color:var(--text2); margin-bottom:6px;">Subject: I redesigned your competitor's website 👀</div>
+          <div style="font-size:8.5pt; color:var(--text3); line-height:1.6; margin-bottom:14px;">Hi {{first_name}}, I've been following your industry and noticed something interesting...</div>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <span class="badge badge-gray">Not sent yet</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="showToast('✅ Template loaded!')">Use</button>
+            <button class="btn btn-outline btn-sm">Edit</button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <span style="font-size:9.5pt; font-weight:700;">Follow-up #1</span>
+            <span class="badge badge-green">Active</span>
+          </div>
+          <div style="font-size:8.5pt; color:var(--text2); margin-bottom:6px;">Subject: Quick follow-up 👋</div>
+          <div style="font-size:8.5pt; color:var(--text3); line-height:1.6; margin-bottom:14px;">Hi {{first_name}}, Just checking if you had a chance to see my previous message...</div>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <span class="badge badge-blue">Open: 28%</span>
+            <span class="badge badge-lime">Reply: 3.2%</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="showToast('✅ Template loaded!')">Use</button>
+            <button class="btn btn-outline btn-sm">Edit</button>
+          </div>
+        </div>
+        <div class="card" style="border:2px dashed var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; min-height:180px;" onclick="showToast('✅ New template editor opened!')">
+          <div style="font-size:28px; margin-bottom:8px; opacity:0.4;">+</div>
+          <div style="font-size:9pt; color:var(--text3);">Create New Template</div>
+        </div>
+      </div>
+
+      <!-- Template Editor Preview -->
+      <div class="section-title" style="margin-bottom:12px;">Visual Editor</div>
+      <div style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius); overflow:hidden;">
+        <div style="background:var(--bg3); padding:10px 14px; border-bottom:1px solid var(--border2); display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="tool-btn" title="Bold" style="font-weight:700;">B</button>
+          <button class="tool-btn" title="Italic" style="font-style:italic;">I</button>
+          <button class="tool-btn" title="Underline" style="text-decoration:underline;">U</button>
+          <button class="tool-btn" title="Link">🔗</button>
+          <button class="tool-btn" title="Image">🖼️</button>
+          <button class="tool-btn" title="Button">🔘</button>
+          <button class="tool-btn" title="Divider">—</button>
+          <button class="tool-btn" title="Variable" onclick="showToast('📝 Variables: {{first_name}} {{company}} {{email}}')">{ }</button>
+        </div>
+        <div style="padding:24px; min-height:200px; background:white; color:#111;">
+          <div style="max-width:480px; margin:0 auto; font-family:Arial, sans-serif;">
+            <div style="background:#0C1A2B; padding:20px; border-radius:8px 8px 0 0; text-align:center;">
+              <div style="color:#B5FF30; font-size:16pt; font-weight:700;">ClientHunt</div>
+              <div style="color:rgba(255,255,255,0.6); font-size:9pt;">by SLP Tech</div>
+            </div>
+            <div style="background:#f9f9f9; padding:24px; border-radius:0 0 8px 8px;">
+              <p style="font-size:10pt; color:#333; line-height:1.7; margin-bottom:16px;">Hi <strong style="color:#0C1A2B;">{{first_name}}</strong>,</p>
+              <p style="font-size:10pt; color:#555; line-height:1.7; margin-bottom:20px;">I help businesses like yours get more clients through professional design & digital marketing.</p>
+              <a href="#" style="background:#0C1A2B; color:#B5FF30; padding:12px 24px; border-radius:6px; text-decoration:none; font-size:9pt; font-weight:700; display:inline-block;">See My Work →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ COMPETITOR HUNT ══ -->
+    <div class="page" id="page-competitor">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🔭 Competitor Hunt</div>
+          <div class="section-sub">Competitor এর Fiverr page দিলে তার সব reviewer list করবে — আপনার potential client!</div>
+        </div>
+      </div>
+
+      <div class="scraper-box" style="margin-bottom:20px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end;">
+          <div class="form-group">
+            <label class="form-label">Competitor Fiverr URL</label>
+            <input class="form-input" type="text" placeholder="https://www.fiverr.com/competitor_username">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Filter by Country</label>
+            <select class="form-input">
+              <option>All Countries</option>
+              <option>🇺🇸 USA</option>
+              <option>🇬🇧 UK</option>
+              <option>🇨🇦 Canada</option>
+              <option>🇦🇺 Australia</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="startCompetitorScan()">🔭 Analyze</button>
+        </div>
+        <div id="compProgress" style="display:none; margin-top:12px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="spinner"></div>
+            <span style="font-size:9pt; color:var(--text2);" id="compStatus">Analyzing competitor...</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="compFill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px;">
+        <div style="background:var(--surface); border:1px solid var(--border2); border-radius:var(--radius); padding:18px;">
+          <div style="font-size:9.5pt; font-weight:700; margin-bottom:12px; color:var(--text2);">Competitor Stats</div>
+          <div class="ir" style="margin-bottom:10px;"><span class="ir-l" style="font-size:8.5pt;">Profile</span><span style="font-size:9pt; color:var(--text);">@topgraphicdesigner</span></div>
+          <div class="ir" style="margin-bottom:10px;"><span class="ir-l" style="font-size:8.5pt;">Total Reviews</span><span class="badge badge-lime">486</span></div>
+          <div class="ir" style="margin-bottom:10px;"><span class="ir-l" style="font-size:8.5pt;">Rating</span><span style="color:var(--warning);">⭐ 4.9</span></div>
+          <div class="ir"><span class="ir-l" style="font-size:8.5pt;">Top Countries</span><span style="font-size:9pt;">🇺🇸 🇬🇧 🇨🇦 🇦🇺</span></div>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:1fr 1fr; gap:10px; margin-bottom:0;">
+          <div class="stat-card"><div class="stat-label">Reviewers Found</div><div class="stat-value">486</div></div>
+          <div class="stat-card success"><div class="stat-label">Email Found</div><div class="stat-value">312</div></div>
+          <div class="stat-card info"><div class="stat-label">LinkedIn Match</div><div class="stat-value">198</div></div>
+          <div class="stat-card"><div class="stat-label">Added to List</div><div class="stat-value">0</div></div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Competitor's Clients (Your Potential Leads)</div>
+        <button class="btn btn-primary btn-sm" onclick="showToast('✅ 312 leads added to list!')">+ Add All with Email</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" onclick="toggleAll(this)"></th>
+              <th>Reviewer</th>
+              <th>Country</th>
+              <th>LinkedIn</th>
+              <th>Email</th>
+              <th>Fiverr Profile</th>
+              <th>Add</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>Robert Kim</strong></td>
+              <td>🇺🇸 USA</td>
+              <td><span class="badge badge-green">✓ Found</span></td>
+              <td style="font-family:monospace; font-size:8.5pt;">robert@kimbranding.com</td>
+              <td><span class="badge badge-lime">Yes</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showToast('✅ Added!')">+</button></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>Lucy Patel</strong></td>
+              <td>🇬🇧 UK</td>
+              <td><span class="badge badge-green">✓ Found</span></td>
+              <td style="font-family:monospace; font-size:8.5pt;">lucy@patelmedia.co.uk</td>
+              <td><span class="badge badge-lime">Yes</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="showToast('✅ Added!')">+</button></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>Carlos Vega</strong></td>
+              <td>🇨🇦 Canada</td>
+              <td><span class="badge badge-yellow">? Multiple</span></td>
+              <td style="font-family:monospace; font-size:8.5pt; color:var(--text3);">Not found</td>
+              <td><span class="badge badge-gray">No</span></td>
+              <td><button class="btn btn-outline btn-sm">Skip</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ BLACKLIST ══ -->
+    <div class="page" id="page-blacklist">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🚫 Blacklist</div>
+          <div class="section-sub">Unsubscribed বা blocked contacts — এদের আর কোনো email যাবে না</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm">⬆ Import</button>
+          <button class="btn btn-danger btn-sm" onclick="showToast('🗑 Selected removed from blacklist!')">Remove Selected</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat-card danger">
+          <div class="stat-label">Total Blacklisted</div>
+          <div class="stat-value">24</div>
+          <div class="stat-icon">🚫</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unsubscribed</div>
+          <div class="stat-value">18</div>
+          <div class="stat-icon">👋</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Spam Reported</div>
+          <div class="stat-value">6</div>
+          <div class="stat-icon">⚠️</div>
+        </div>
+      </div>
+
+      <div class="scraper-box" style="margin-bottom:16px; padding:16px 20px;">
+        <div style="display:grid; grid-template-columns:1fr auto; gap:12px; align-items:end;">
+          <div class="form-group">
+            <label class="form-label">Manually add to blacklist</label>
+            <input class="form-input" type="email" placeholder="email@example.com">
+          </div>
+          <button class="btn btn-danger" onclick="showToast('🚫 Email blacklisted!')">Add to Blacklist</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" onclick="toggleAll(this)"></th>
+              <th>Email</th>
+              <th>Reason</th>
+              <th>Date Added</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td style="font-family:monospace; font-size:8.5pt;">noreply@domain.com</td>
+              <td><span class="badge badge-yellow">Unsubscribed</span></td>
+              <td style="font-size:8.5pt; color:var(--text3);">Jun 10, 2026</td>
+              <td><button class="btn btn-outline btn-sm" onclick="showToast('✅ Removed from blacklist!')">Remove</button></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td style="font-family:monospace; font-size:8.5pt;">spam@example.com</td>
+              <td><span class="badge badge-red">Spam Report</span></td>
+              <td style="font-size:8.5pt; color:var(--text3);">Jun 8, 2026</td>
+              <td><button class="btn btn-outline btn-sm" onclick="showToast('✅ Removed!')">Remove</button></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td style="font-family:monospace; font-size:8.5pt;">invalid@test.net</td>
+              <td><span class="badge badge-gray">Invalid Email</span></td>
+              <td style="font-size:8.5pt; color:var(--text3);">Jun 5, 2026</td>
+              <td><button class="btn btn-outline btn-sm" onclick="showToast('✅ Removed!')">Remove</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- FOOTER -->
+  <div style="padding:14px 24px; border-top:1px solid var(--border2); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+    <span style="font-size:8pt; color:var(--text3);">Developed by <a href="https://www.slptech.net" style="color:var(--lime); text-decoration:none; font-weight:600;">SLP Tech</a> • © 2026 SLP Tech. All rights reserved.</span>
+    <span style="font-size:8pt; color:var(--text3);">
+      <a href="https://wa.me/8801886467447" style="color:var(--text3); text-decoration:none;">📱 01886467447</a> •
+      <a href="https://www.slptech.net" style="color:var(--text3); text-decoration:none;">🌐 slptech.net</a>
+    </span>
+  </div>
+</div><!-- /main -->
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Action completed!</span>
+</div>
+
+<script>
+// ── Page Navigation ──
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {
+    dashboard: 'Dashboard', scraper: 'Find Clients', leads: 'Lead List',
+    fiverr: 'Fiverr Hunter', email: 'Bulk Email', whatsapp: 'WhatsApp',
+    tracking: 'Email Tracking', followup: 'Follow-up', admin: 'Admin Panel',
+    settings: 'Settings', warmup: 'Email Warm-up', templates: 'Email Templates',
+    competitor: 'Competitor Hunt', blacklist: 'Blacklist'
+  };
+  document.getElementById('pageTitle').textContent = titles[id] || id;
+  closeSidebar();
+  window.scrollTo(0, 0);
+}
+
+// ── Theme Toggle ──
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.querySelector('.topbar-btn[onclick*="toggleTheme"]').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ── Toast ──
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ── Scrape Animation ──
+function startScrape() {
+  const prog = document.getElementById('scrapeProgress');
+  const status = document.getElementById('scrapeStatus');
+  const fill = document.getElementById('progressFill');
+  prog.style.display = 'block';
+  const steps = [
+    [10, 'Searching Google...'],
+    [30, 'Extracting websites...'],
+    [55, 'Finding emails & phones...'],
+    [75, 'Validating emails...'],
+    [90, 'Checking LinkedIn...'],
+    [100, '✅ Done! 48 leads found.']
+  ];
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= steps.length) { clearInterval(interval); showToast('🎯 48 leads scraped successfully!'); return; }
+    fill.style.width = steps[i][0] + '%';
+    status.textContent = steps[i][1];
+    i++;
+  }, 600);
+}
+
+// ── Fiverr Scan Animation ──
+function startFiverrScan() {
+  const prog = document.getElementById('fiverrProgress');
+  const status = document.getElementById('fiverrStatus');
+  const fill = document.getElementById('fiverrFill');
+  prog.style.display = 'block';
+  const steps = [
+    [20, 'Extracting reviewer list...'],
+    [45, 'Searching Google for matches...'],
+    [65, 'Checking LinkedIn profiles...'],
+    [85, 'Finding email addresses...'],
+    [100, '✅ Done! 32 reviewers found.']
+  ];
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= steps.length) { clearInterval(interval); showToast('🎯 32 Fiverr reviewers found!'); return; }
+    fill.style.width = steps[i][0] + '%';
+    status.textContent = steps[i][1];
+    i++;
+  }, 700);
+}
+
+// ── Select All ──
+function toggleAll(master) {
+  const checkboxes = master.closest('table').querySelectorAll('tbody input[type="checkbox"]');
+  checkboxes.forEach(cb => cb.checked = master.checked);
+}
+
+// ── Mobile Sidebar ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+// ── Competitor Scan ──
+function startCompetitorScan() {
+  const prog = document.getElementById('compProgress');
+  const status = document.getElementById('compStatus');
+  const fill = document.getElementById('compFill');
+  prog.style.display = 'block';
+  const steps = [
+    [15, 'Loading competitor profile...'],
+    [35, 'Extracting all reviewers...'],
+    [55, 'Searching Google for matches...'],
+    [75, 'Checking LinkedIn profiles...'],
+    [90, 'Finding email addresses...'],
+    [100, '✅ Done! 486 potential clients found.']
+  ];
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= steps.length) { clearInterval(interval); showToast('🔭 486 competitor clients found!'); return; }
+    fill.style.width = steps[i][0] + '%';
+    status.textContent = steps[i][1];
+    i++;
+  }, 650);
+}
+
+// ── AI Subject Generator ──
+const subjects = [
+  ["🚀 I can help {{company}} get 3x more clients this month", "High Impact"],
+  ["Quick question about your design needs, {{first_name}}", "Casual"],
+  ["I noticed something about your website — can I share?", "Curiosity"],
+  ["Your competitor just upgraded their branding 👀", "FOMO"],
+  ["Free design audit for {{company}} — interested?", "Value Offer"],
+];
+
+function generateSubjects() {
+  const input = document.getElementById('aiInput').value;
+  const results = document.getElementById('aiResults');
+  const list = document.getElementById('subjectList');
+  if (!input.trim()) { showToast('⚠️ Please describe your email first!'); return; }
+  showToast('🤖 Gemini AI generating...');
+  setTimeout(() => {
+    results.style.display = 'block';
+    list.innerHTML = subjects.map(([s, tag]) => `
+      <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg3); border:1px solid var(--border2); border-radius:var(--radius-sm); padding:10px 14px; gap:10px;">
+        <span style="font-size:9.5pt; color:var(--text);">${s}</span>
+        <div style="display:flex; gap:8px; flex-shrink:0;">
+          <span class="badge badge-blue">${tag}</span>
+          <button class="btn btn-primary btn-sm" onclick="showToast('✅ Subject copied!')">Use</button>
+        </div>
+      </div>
+    `).join('');
+    showToast('✨ 5 subject lines generated!');
+  }, 1200);
+}
+
+// ── Warm-up Chart ──
+function drawWarmupChart() {
+  const chart = document.getElementById('warmupChart');
+  if (!chart) return;
+  const data = [3,5,5,8,8,10,10,12,15,15,18,18,20,20];
+  const max = Math.max(...data);
+  chart.innerHTML = data.map((v, i) => `
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;">
+      <div style="width:100%; background:${i===data.length-1?'var(--lime)':'var(--acc)'}; height:${(v/max)*160}px; border-radius:4px 4px 0 0; opacity:${0.4 + (i/data.length)*0.6}; transition:height 0.5s;"></div>
+    </div>
+  `).join('');
+}
+
+// Init on load
+setTimeout(drawWarmupChart, 300);
+
+// ── Tab switching ──
+document.querySelectorAll('.tabs').forEach(tabGroup => {
+  tabGroup.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabGroup.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+});
+</script>
+</body>
+</html>
